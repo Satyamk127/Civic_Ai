@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CivicAI – Citizen Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root { --ink:#0a0f1e; --card-bg:#111827; --slate:#151e2e; --accent:#00e5a0; --accent2:#3b82f6; --accent3:#f59e0b; --muted:#8892a4; --border:rgba(255,255,255,0.08); }
+    body { font-family:'DM Sans',sans-serif; background:var(--ink); color:#e2e8f0; min-height:100vh; }
+    h1,h2,h3,h4,h5,h6 { font-family:'Syne',sans-serif; }
+
+    .navbar { background:rgba(10,15,30,.95); border-bottom:1px solid var(--border); padding:.9rem 0; position:sticky; top:0; z-index:100; backdrop-filter:blur(20px); }
+    .navbar-brand { font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem; color:#fff !important; }
+    .navbar-brand span { color:var(--accent); }
+    .nav-link { color:var(--muted) !important; font-size:.84rem; }
+    .nav-link:hover { color:#fff !important; }
+    .user-pill { display:flex; align-items:center; gap:.5rem; background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:50px; padding:.3rem .7rem .3rem .3rem; }
+    .u-avatar { width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; color:var(--ink); }
+    .u-name { font-size:.78rem; font-weight:500; color:#fff; }
+
+    .welcome-bar { background:linear-gradient(135deg,rgba(0,229,160,.08),rgba(59,130,246,.08)); border-bottom:1px solid var(--border); padding:1.5rem 0; }
+    .welcome-title { font-size:1.4rem; font-weight:800; color:#fff; letter-spacing:-.3px; }
+    .welcome-sub { font-size:.85rem; color:var(--muted); margin-top:.2rem; }
+    .btn-file { background:var(--accent); color:var(--ink); font-family:'Syne',sans-serif; font-weight:700; font-size:.88rem; border:none; border-radius:8px; padding:.6rem 1.5rem; transition:all .2s; text-decoration:none; display:inline-flex; align-items:center; gap:.5rem; }
+    .btn-file:hover { opacity:.88; transform:translateY(-1px); color:var(--ink); }
+
+    .stat-mini { background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:1rem 1.2rem; text-align:center; }
+    .stat-mini-num { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; color:#fff; }
+    .stat-mini-label { font-size:.72rem; color:var(--muted); margin-top:.2rem; }
+
+    .complaint-card { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:1.4rem; transition:all .3s; margin-bottom:1rem; }
+    .complaint-card:hover { border-color:rgba(255,255,255,.12); transform:translateY(-1px); }
+    .cmp-id { font-family:'Syne',sans-serif; font-weight:700; font-size:.75rem; color:var(--accent); margin-bottom:.3rem; }
+    .cmp-title { font-family:'Syne',sans-serif; font-weight:700; font-size:.9rem; color:#fff; margin-bottom:.35rem; }
+    .cmp-meta-row { display:flex; gap:.75rem; flex-wrap:wrap; font-size:.75rem; color:var(--muted); margin-bottom:.85rem; }
+
+    .status-badge { padding:.22rem .7rem; border-radius:50px; font-size:.7rem; font-weight:700; }
+    .sb-pending { background:rgba(245,158,11,.15); color:#f59e0b; }
+    .sb-assigned { background:rgba(59,130,246,.15); color:#60a5fa; }
+    .sb-progress { background:rgba(168,85,247,.15); color:#c084fc; }
+    .sb-resolved { background:rgba(0,229,160,.15); color:var(--accent); }
+    .sb-critical { background:rgba(239,68,68,.2); color:#ef4444; }
+
+    /* TRACKING STEPPER */
+    .tracker { display:flex; align-items:center; gap:0; }
+    .tr-step { display:flex; flex-direction:column; align-items:center; font-size:.65rem; color:var(--muted); flex:1; text-align:center; }
+    .tr-dot { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.6rem; font-weight:700; margin-bottom:.3rem; }
+    .tr-dot.done { background:var(--accent); color:var(--ink); }
+    .tr-dot.active { background:var(--accent2); color:#fff; box-shadow:0 0 10px rgba(59,130,246,.4); }
+    .tr-dot.pending { background:rgba(255,255,255,.06); color:var(--muted); border:1px solid var(--border); }
+    .tr-line { flex:1; height:2px; background:var(--border); margin-bottom:1rem; }
+    .tr-line.done { background:var(--accent); }
+    .tr-label { line-height:1.2; }
+
+    .ai-badge-row { display:flex; gap:.4rem; flex-wrap:wrap; }
+    .ai-tag { padding:.18rem .6rem; border-radius:50px; font-size:.7rem; font-weight:600; }
+    .ai-tag-cat { background:rgba(0,229,160,.12); color:var(--accent); border:1px solid rgba(0,229,160,.2); }
+    .ai-tag-dept { background:rgba(59,130,246,.12); color:#60a5fa; border:1px solid rgba(59,130,246,.2); }
+    .ai-tag-pri-medium { background:rgba(59,130,246,.12); color:#60a5fa; }
+    .ai-tag-pri-high { background:rgba(245,158,11,.12); color:#f59e0b; }
+
+    .search-bar { background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:8px; padding:.55rem 1rem; color:#fff; font-size:.85rem; width:100%; transition:border-color .2s; }
+    .search-bar:focus { border-color:rgba(0,229,160,.4); outline:none; }
+    .search-bar::placeholder { color:var(--muted); }
+
+    .filter-chip { background:rgba(255,255,255,.04); border:1px solid var(--border); border-radius:50px; padding:.28rem .8rem; font-size:.75rem; font-weight:600; color:var(--muted); cursor:pointer; transition:all .2s; }
+    .filter-chip.active, .filter-chip:hover { background:rgba(0,229,160,.1); border-color:rgba(0,229,160,.3); color:var(--accent); }
+	
+	/* MODAL */
+    .modal-content { background:var(--card-bg); border:1px solid var(--border); border-radius:14px; color:#e2e8f0; }
+    .modal-header { border-bottom:1px solid var(--border); }
+    .modal-footer { border-top:1px solid var(--border); }
+    .modal-title { font-family:'Syne',sans-serif; font-weight:700; color:#fff; }
+    .btn-close { filter:invert(1) opacity(.5); }
+    .form-label { font-size:.78rem; font-weight:600; color:#c8d0de; }
+    .form-control, .form-select { background:rgba(255,255,255,.04) !important; border:1px solid var(--border) !important; border-radius:8px !important; color:#fff !important; font-size:.85rem !important; }
+    .form-control:focus, .form-select:focus { border-color:rgba(0,229,160,.4) !important; box-shadow:0 0 0 3px rgba(0,229,160,.08) !important; outline:none !important; }
+    .form-control::placeholder { color:var(--muted) !important; }
+    .form-select option { background:#1a2035; }
+    .btn-modal-save { background:var(--accent); color:var(--ink); font-family:'Syne',sans-serif; font-weight:700; border:none; border-radius:8px; padding:.6rem 1.5rem; font-size:.85rem; }
+    .btn-modal-cancel { background:transparent; color:var(--muted); border:1px solid var(--border); border-radius:8px; padding:.6rem 1.2rem; font-size:.85rem; }
+
+    @media(max-width:768px) { .welcome-bar .d-flex { flex-direction:column; } }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand"  th:href="@{/citizen/home}"><span>Civic</span>AI</a>
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"><i class="bi bi-list fs-4"></i></button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a class="nav-link" th:href="@{/citizen/home}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/citizen/complaint-submit}">New Complaint</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/citizen/my-complaint}">My Complaints</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          <div class="user-pill px-3">
+            👤 <span class="u-name" th:text="${session.name}" ></span>
+          </div>
+		  <form th:action="@{/logout}" method="post" style="display:inline;">
+			  <button type="submit" style="color:var(--muted);font-size:.85rem;background:none;border:none;">
+		          Logout
+		      </button>
+		  </form>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- WELCOME -->
+  <div class="welcome-bar">
+    <div class="container d-flex justify-content-between align-items-center gap-3 flex-wrap">
+      <div>
+        <div class="welcome-title"><span th:text="${session.name}"></span> 👋</div>
+      </div>
+      <a th:href="@{/citizen/complaint-submit}" class="btn-file"><i class="bi bi-plus-circle-fill"></i> File New Complaint</a>
+    </div>
+  </div>
+  <p th:if="${success}" th:text="${success}" class="alert alert-success text-center"></p>
+  <p th:if="${error}" th:text="${error}" class="alert alert-danger text-center"></p>
+  <div class="container py-4">
+    <!-- MINI STATS -->
+     <div class="row g-3">
+        <div class="col-sm"><div class="stat-mini"><div class="stat-mini-num">
+			<span th:text="${session.countComplaints}"></span></div><div class="stat-mini-label">Total Filed</div></div></div>
+        <div class="col-sm"><div class="stat-mini"><div class="stat-mini-num" style="color:#f59e0b;">
+			<span th:text="${session.countActiveComplaints}"></span></div><div class="stat-mini-label">Active</div></div></div>
+        <div class="col-sm"><div class="stat-mini"><div class="stat-mini-num" style="color:var(--accent);">
+			<span th:text="${session.countSolvedComplaints}"></span></div><div class="stat-mini-label">Resolved</div></div></div>
+	    <div class="col-sm">
+	        <!-- Profile Card -->
+	        <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.2rem;">
+	          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;color:#fff;margin-bottom:1rem;">My Profile</div>
+	          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+	            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;color:var(--ink);">👤 </div>
+	            <div><div style="font-weight:600;color:#fff;font-size:.9rem;"><span th:text="${session.citizen.name}"></span></div><div style="font-size:.75rem;color:var(--muted);"><span th:text="${session.citizen.email}"></span></div></div>
+	          </div>
+	          <div style="font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:.35rem;">
+	            <div><i class="bi bi-telephone-fill me-2"></i><span th:text="${session.citizen.phone}"></span></div>
+	            <div><i class="bi bi-geo-alt-fill me-2"></i><span th:text="${session.citizen.address}"></span></div>
+	          </div>
+	          <a  data-bs-toggle="modal" data-bs-target="#updateProfileModal"  href="#" style="display:block;text-align:center;margin-top:1rem;font-size:.8rem;color:var(--accent);text-decoration:none;background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);border-radius:7px;padding:.45rem;">Edit Profile</a>
+			  <a th:if="${session.provider!='GOOGLE'}"  data-bs-toggle="modal" data-bs-target="#updatePasswordModal"  href="#" style="display:block;text-align:center;margin-top:1rem;font-size:.8rem;color:var(--accent);text-decoration:none;background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);border-radius:7px;padding:.45rem;">Change Password</a>
+	        </div>
+      	</div>
+    </div>
+
+      <!-- COMPLAINTS -->
+     <div th:each="complaint : ${session.complaints}" class="complaint-card">
+		<div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <div class="cmp-id">#<span th:text="${complaint.id}"></span></div>
+          <div class="cmp-title"><span th:text="${complaint.title}"></span></div>
+        </div>
+        <span class="status-badge sb-progress">
+			Status: <span th:text="${complaint.status}"></span>
+		</span>
+		<a th:href="@{/citizen/ComplaintDetails(id=${complaint.id})}" class="btn btn-sm btn-info">
+			<i class="bi bi-arrow-right-circle-fill"></i> More Details 
+		</a>
+      </div>
+      <div class="cmp-meta-row">
+        <span><i class="bi bi-geo-alt-fill me-1"></i><span th:text="${complaint.area}"></span></span>
+        <span><i class="bi bi-calendar3 me-1"></i>
+			<span th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy hh:mm a')}"></span>
+		</span>
+        <span><i class="bi bi-person-fill me-1"></i>Officer: <span th:text="${complaint.officer.name}"></span></span>
+      </div>
+      <div class="ai-badge-row mb-3">
+        <span class="ai-tag ai-tag-cat">Category: <span th:text="${complaint.category}"></span></span>
+        <span class="ai-tag ai-tag-dept">Department: <span th:text="${complaint.department}"></span></span>
+        <span class="ai-tag ai-tag-pri-medium">Priority: <span th:text="${complaint.priority}"></span></span>
+      </div>
+	  <!-- TRACKER -->
+	  <div class="tracker">
+	    <div class="tr-step"><div class="tr-dot done"><i class="bi bi-check"></i></div><div class="tr-label">Submitted</div></div>
+	    <div class="tr-line done"></div>
+	    <div class="tr-step"><div class="tr-dot done"><i class="bi bi-check"></i></div><div class="tr-label">Assigned</div></div>
+	    <div class="tr-line "  th:classappend="${complaint.status == 'Progress' || complaint.status == 'Solved'} ? ' done' : ''"></div>
+	    <div class="tr-step"><div class="tr-dot " th:classappend="${complaint.status == 'Progress' || complaint.status == 'Solved'} ? ' active' : ''"><i class="bi bi-gear-fill"></i></div><div class="tr-label">In Progress</div></div>
+	    <div class="tr-line " th:classappend="${complaint.status == 'Solved'} ? ' done' : ''"></div>
+	  	<div class="tr-step"><div class="tr-dot " th:classappend="${complaint.status == 'Solved'} ? ' done' : 'pending'" ><i class="bi bi-check"></i></div><div class="tr-label">Resolved</div></div>
+	  </div>
+    </div>
+  </div>
+  
+  <!-- UPDATE Profile MODAL -->
+  <div class="modal fade" id="updateProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+  	<form th:action="@{/citizen/profile/update}"  method="post">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Update Profile</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" name="name" pattern="[a-zA-Z ]+" maxlength="20" required class="form-control" th:placeholder="${session.citizen.name}" th:value="${session.citizen.name}"/>
+          </div>
+	  	  <div class="mb-3">
+          	<label class="form-label">Phone</label>
+          	<input type="tel"  name="phone" pattern="[0-9]+" maxlength="10" minlength="10" required class="form-control" th:value="${session.citizen.phone}"/>
+          </div>
+		  <div class="mb-3">
+            <label class="form-label">Address</label>
+            <textarea name="address" class="form-control" rows="4" th:text="${session.citizen.address}"> </textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-modal-save" >Update</button>
+        </div> 
+      </div>
+  	</form>
+    </div>
+  </div>
+  
+  <!-- UPDATE Password MODAL -->
+  	<div class="modal fade" id="updatePasswordModal" tabindex="-1">
+  	  <div class="modal-dialog modal-dialog-centered">
+  		<form th:action="@{/citizen/password/update}"  method="post">
+  	    <div class="modal-content">
+  	      <div class="modal-header">
+  	        <h5 class="modal-title">Update Password</h5>
+  	        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+  	      </div>
+  	      <div class="modal-body">
+  	        <div class="mb-3">
+  	          <label class="form-label">Old Password</label>
+  	          <input type="password" name="opassword" required class="form-control"/>
+  	        </div>
+  	  	  <div class="mb-3">
+  	        	<label class="form-label">New Password</label>
+  	        	<input type="password" name="npassword" required class="form-control"/>
+  	        </div>
+  	      </div>
+  	      <div class="modal-footer">
+  	        <button class="btn-modal-save" >Update</button>
+  	      </div> 
+  	    </div>
+  		</form>
+  	  </div>
+      </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+	
+      <div class="modal-content" style="background:transparent; border:none;">
+		<!-- ✅ Close Button -->
+      
+	  	<div class="modal-header" style="border:none;">
+			<button type="button" class="btn-close position-absolute top-3 end-0 m-2"
+		              data-bs-dismiss="modal"
+		              style="background-color:white; border-radius:50%; padding:6px;">
+		      </button>
+	  	</div>
+        <div class="modal-body text-center p-0">
+          <img id="modalImage" src="" style="width:100%;border-radius:10px;">
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script>
+    function openImageModal(src) {
+      const modalImg = document.getElementById('modalImage');
+      modalImg.src = src;
+
+      const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+      modal.show();
+    }
+  </script>
+</body>
+</html>

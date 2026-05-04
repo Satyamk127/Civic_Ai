@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CivicAI – Officer Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root { --ink:#0a0f1e; --card-bg:#111827; --slate:#151e2e; --accent:#00e5a0; --accent2:#3b82f6; --accent3:#f59e0b; --muted:#8892a4; --border:rgba(255,255,255,0.08); --sidebar-w:220px; }
+    body { font-family:'DM Sans',sans-serif; background:var(--ink); color:#e2e8f0; display:flex; min-height:100vh; }
+    h1,h2,h3,h4,h5,h6 { font-family:'Syne',sans-serif; }
+
+    .sidebar { width:var(--sidebar-w); background:var(--slate); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100; overflow-y:auto; }
+    .sidebar-brand { padding:1.3rem 1.2rem; border-bottom:1px solid var(--border); font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; color:#fff; text-decoration:none; display:block; }
+    .sidebar-brand span { color:var(--accent); }
+    .sidebar-section { padding:.5rem 1rem .2rem; font-size:.63rem; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-top:.5rem; }
+    .sidebar-link { display:flex; align-items:center; gap:.65rem; padding:.55rem 1.1rem; font-size:.82rem; font-weight:500; color:var(--muted); text-decoration:none; border-radius:8px; margin:.1rem .4rem; transition:all .2s; }
+    .sidebar-link:hover { background:rgba(255,255,255,.04); color:#fff; }
+    .sidebar-link.active { background:rgba(245,158,11,.1); color:var(--accent3); }
+    .sidebar-link i { font-size:.9rem; width:16px; text-align:center; }
+    .s-badge { margin-left:auto; background:rgba(239,68,68,.2); color:#f87171; padding:.1rem .4rem; border-radius:50px; font-size:.63rem; font-weight:700; }
+    .sidebar-footer { margin-top:auto; padding:.9rem 1.1rem; border-top:1px solid var(--border); }
+    .s-avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#f87171); display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; color:#fff; flex-shrink:0; }
+    .s-name { font-size:.8rem; font-weight:600; color:#fff; }
+    .s-role { font-size:.7rem; color:var(--muted); }
+
+    .main-content { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+    .topbar { background:rgba(10,15,30,.9); border-bottom:1px solid var(--border); padding:.8rem 1.5rem; display:flex; align-items:center; gap:1rem; backdrop-filter:blur(20px); position:sticky; top:0; z-index:50; }
+    .topbar-title { font-family:'Syne',sans-serif; font-weight:700; font-size:.98rem; color:#fff; }
+    .content-area { padding:1.5rem; flex:1; }
+
+    .stat-card { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:1.3rem; transition:all .3s; height:100%; }
+    .stat-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; margin-bottom:.8rem; }
+    .stat-num { font-family:'Syne',sans-serif; font-size:1.7rem; font-weight:800; color:#fff; line-height:1; }
+    .stat-label { font-size:.73rem; color:var(--muted); margin-top:.25rem; }
+
+    /* COMPLAINT CARDS */
+    .complaint-card {
+      background:var(--card-bg); border:1px solid var(--border);
+      border-radius:12px; padding:1.3rem; transition:all .3s;
+      border-left:3px solid transparent;
+    }
+    .complaint-card:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.12); }
+    .complaint-card.critical { border-left-color:#ef4444; }
+    .complaint-card.high { border-left-color:#f59e0b; }
+    .complaint-card.medium { border-left-color:#3b82f6; }
+    .complaint-card.low { border-left-color:var(--accent); }
+
+    .cmp-header { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; margin-bottom:.7rem; }
+    .cmp-id-pill { font-family:'Syne',sans-serif; font-weight:700; font-size:.72rem; color:var(--accent); }
+    .cmp-title-text { font-family:'Syne',sans-serif; font-weight:700; font-size:.88rem; color:#fff; margin-bottom:.3rem; }
+    .cmp-meta { font-size:.75rem; color:var(--muted); display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+    .cmp-meta span { margin-right:.6rem; }
+
+    .status-badge { padding:.2rem .65rem; border-radius:50px; font-size:.68rem; font-weight:700; display:inline-block; }
+    .sb-pending { background:rgba(245,158,11,.15); color:#f59e0b; }
+    .sb-assigned { background:rgba(59,130,246,.15); color:#60a5fa; }
+    .sb-progress { background:rgba(168,85,247,.15); color:#c084fc; }
+    .sb-resolved { background:rgba(0,229,160,.15); color:var(--accent); }
+    .sb-critical { background:rgba(239,68,68,.2); color:#ef4444; }
+
+    .priority-badge { padding:.18rem .6rem; border-radius:50px; font-size:.67rem; font-weight:700; }
+    .pb-critical { background:rgba(239,68,68,.15); color:#ef4444; }
+    .pb-high { background:rgba(245,158,11,.15); color:#f59e0b; }
+    .pb-medium { background:rgba(59,130,246,.15); color:#60a5fa; }
+    .pb-low { background:rgba(0,229,160,.15); color:var(--accent); }
+
+    .action-row { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; padding-top:.75rem; border-top:1px solid rgba(255,255,255,.05); }
+    .btn-action { padding:.35rem .9rem; border-radius:7px; font-size:.75rem; font-weight:600; border:none; cursor:pointer; transition:all .2s; font-family:'Syne',sans-serif; display:inline-flex; align-items:center; gap:.35rem; }
+    .btn-start { background:rgba(59,130,246,.15); color:#60a5fa; border:1px solid rgba(59,130,246,.2); }
+    .btn-start:hover { background:rgba(59,130,246,.25); }
+    .btn-resolve { background:rgba(0,229,160,.12); color:var(--accent); border:1px solid rgba(0,229,160,.2); }
+    .btn-resolve:hover { background:rgba(0,229,160,.2); }
+    .btn-remark { background:rgba(255,255,255,.04); color:var(--muted); border:1px solid var(--border); }
+    .btn-remark:hover { color:#fff; background:rgba(255,255,255,.07); }
+    .btn-photo { background:rgba(245,158,11,.12); color:#f59e0b; border:1px solid rgba(245,158,11,.2); }
+    .btn-photo:hover { background:rgba(245,158,11,.2); }
+
+    /* TABS */
+    .tab-bar { display:flex; gap:.4rem; padding:.25rem; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:10px; margin-bottom:1.5rem; }
+    .tab-item { flex:1; text-align:center; padding:.45rem; border-radius:8px; font-size:.78rem; font-weight:600; cursor:pointer; transition:all .2s; color:var(--muted); font-family:'Syne',sans-serif; }
+    .tab-item.active { background:var(--card-bg); color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+
+    /* MODAL */
+    .modal-content { background:var(--card-bg); border:1px solid var(--border); border-radius:14px; color:#e2e8f0; }
+    .modal-header { border-bottom:1px solid var(--border); }
+    .modal-footer { border-top:1px solid var(--border); }
+    .modal-title { font-family:'Syne',sans-serif; font-weight:700; color:#fff; }
+    .btn-close { filter:invert(1) opacity(.5); }
+    .form-label { font-size:.78rem; font-weight:600; color:#c8d0de; }
+    .form-control, .form-select { background:rgba(255,255,255,.04) !important; border:1px solid var(--border) !important; border-radius:8px !important; color:#fff !important; font-size:.85rem !important; }
+    .form-control:focus, .form-select:focus { border-color:rgba(0,229,160,.4) !important; box-shadow:0 0 0 3px rgba(0,229,160,.08) !important; outline:none !important; }
+    .form-control::placeholder { color:var(--muted) !important; }
+    .form-select option { background:#1a2035; }
+    .btn-modal-save { background:var(--accent); color:var(--ink); font-family:'Syne',sans-serif; font-weight:700; border:none; border-radius:8px; padding:.6rem 1.5rem; font-size:.85rem; }
+    .btn-modal-cancel { background:transparent; color:var(--muted); border:1px solid var(--border); border-radius:8px; padding:.6rem 1.2rem; font-size:.85rem; }
+
+    .profile-card { background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:1.5rem; }
+    .officer-avatar-lg { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#f87171); display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; color:#fff; margin-bottom:.75rem; }
+
+    @media(max-width:991px) { .sidebar { transform:translateX(-100%); } .main-content { margin-left:0; } }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a th:href="@{/officer/home}" class="sidebar-brand"><span>Civic</span>AI <span style="font-size:.6rem;font-weight:400;color:var(--muted);display:block;margin-top:-3px;">Officer Portal</span></a>
+  <div class="sidebar-section">Work</div>
+  <a th:href="@{/officer/home}" class="sidebar-link active"><i class="bi bi-speedometer2"></i> My Dashboard</a>
+  <a th:href="@{/officer/my-complaint}" class="sidebar-link"><i class="bi bi-list-check"></i> My Complaints</a>
+  <a th:href="@{/officer/my-complaint?type=Pending}" class="sidebar-link">⏳ Pending</a>
+  <a th:href="@{/officer/my-complaint?type=Progress}" class="sidebar-link">⚙️ Progress</a>
+  <a th:href="@{/officer/my-complaint?type=Solved}" class="sidebar-link">✅ Resolved</a>
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <div>
+	  	<div class="s-name" th:text="${session.name}" ></div>
+        <div class="s-role">Officer</div>
+      </div>
+	  <form th:action="@{/logout}" method="post" style="display:inline;">
+		  <button type="submit" style="color:var(--muted);font-size:.85rem;background:none;border:none;">
+	          Logout
+	      </button>
+	  </form>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-content">
+	  
+  <div class="topbar">
+    <div class="topbar-title">Officer Dashboard</div>
+  </div>
+  <p th:if="${success}" th:text="${success}" class="alert alert-success m-3"></p>
+  <p th:if="${error}" th:text="${error}" class="alert alert-danger m-3"></p>	
+  <div class="content-area">
+    <div class="row g-3 mb-4">
+      <!-- COMPLAINTS LIST -->
+      <div class="col">
+          <div class="col-12" >
+            <div class="complaint-card critical">
+              <div class="cmp-header">
+				
+                <div>
+                  <div class="cmp-id-pill">#<span th:text="${complaint.id}"></span></div>
+                  <div class="cmp-title-text"><span th:text="${complaint.title}"></span></div>
+                  <div class="cmp-meta">
+                    <span><i class="bi bi-geo-alt-fill me-1"></i><span th:text="${complaint.area}"></span></span>
+                    <span><i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy hh:mm a')}"></span></span>
+                    <span><i class="bi bi-person me-1"></i>Citizen: <span th:text="${complaint.citizen.name}"></span></span>
+                  </div>
+                </div>
+				
+                <div class="d-flex flex-column align-items-end gap-1">
+                  <span class="status-badge btn-photo"> <b>Status:</b> <span th:text="${complaint.status}"></span></span>
+                  <span class="priority-badge btn-resolve"><b>Priority:</b> <span th:text="${complaint.priority}"></span></span>
+                </div>
+              </div>
+              <div style="font-size:.8rem;color:var(--muted);line-height:1.5;background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.1);border-radius:7px;padding:.6rem .8rem;">
+                 <span th:text="${complaint.description}"></span>
+              </div>
+			  	<div style="margin-top:8px;">
+	  			  <iframe
+	  			    width="100%"
+	  			    height="200"
+	  			    style="border:0;border-radius:8px;"
+	  			    loading="lazy"
+	  			    allowfullscreen
+	  			    th:src="@{'https://maps.google.com/maps?q=' + ${complaint.latitude} + ',' + ${complaint.longitude} + '&z=15&output=embed'}">
+	  			  </iframe>
+	  			</div>
+	  			<div class="row align-items-center p-2 mx-0 rounded bg-light">
+					<div class="col-sm">
+						<a target="_blank"
+			  			   th:href="@{'https://www.google.com/maps?q=' + ${complaint.latitude} + ',' + ${complaint.longitude}}"
+			  			   class="btn btn-sm btn-primary">
+			  			   📍 Open in Google Maps
+			  			</a> 
+						<a target="_blank"
+						   th:href="@{'https://www.google.com/maps/dir/?api=1&destination=' + ${complaint.latitude} + ',' + ${complaint.longitude} + '&travelmode=driving'}"
+						   class="btn btn-sm btn-success">
+						   🚗 Navigate
+						</a>
+					</div>
+					<div id="distanceInfo" class="col-sm text-end text-dark" style="margin-top:6px;font-size:.8rem;">
+					  📍 Calculating distance...
+					</div>
+				</div> 
+			  <div class="action-row">
+				<button th:if="${complaint.status != 'Solved'}" class="btn-action btn-start" data-bs-toggle="modal" data-bs-target="#updateModal" th:attr="data-id=${complaint.id}"><i class="bi bi-play-fill"></i> Start Working / <i class="bi bi-chat-text-fill"></i> Add Remark</button>
+				<a th:if="${complaint.status != 'Solved'}" th:href="@{/officer/ComplaintResolved(id=${complaint.id})}" class="btn-action btn-resolve nav-link"><i class="bi bi-check-circle-fill"></i> 
+					Mark Resolved
+				</a>
+				<span th:if="${complaint.status == 'Solved'}" class="btn-action btn-resolve">Already Resolved</span>
+	          </div>
+			  <div class="mt-3 mb-2" style="font-size:.8rem;color:var(--muted);line-height:1.5;
+		  	  		  background:rgba(200,250,10,.05);
+		  	  		  border:1px solid rgba(239,68,68,.1);
+		  	  		  border-radius:7px;padding:.6rem .8rem;">
+		  	    <!-- If updates exist -->
+		  	    <div th:if="${complaint.updates != null and !#lists.isEmpty(complaint.updates)}">
+		  	      <div th:each="upd : ${complaint.updates}" style="margin-bottom:10px;">
+		  	        <i class="bi bi-chat-left-text me-1"></i>
+		  	        <b>Officer Update:</b>
+		  	        <span th:text="${upd.remark}"></span>
+		  	        <br>
+		  	        <small>
+		  	          ⏱ <span th:text="${#temporals.format(upd.updatedAt, 'dd MMM yyyy hh:mm a')}"></span>
+		  	        </small>
+		  	        <span th:if="${upd.expected != null}" class="float-end">
+		  	          🗓 Resolution Expected: 
+		  	          <span th:text="${#temporals.format(upd.expected, 'dd MMM yyyy')}"></span>
+		  	        </span>
+		  	        <!-- ✅ Images -->
+		  	        <div style="display:flex; gap:8px; margin-top:6px;">
+		  				<img th:if="${upd.photo1 != null}"
+		  				     th:src="@{/update/photo/{id}/1(id=${upd.id})}"
+		  				     style="width:70px;height:70px;object-fit:cover;border-radius:6px;cursor:pointer;"
+		  				     onclick="openImageModal(this.src)" />
+	
+		  				<img th:if="${upd.photo2 != null}"
+		  				     th:src="@{/update/photo/{id}/2(id=${upd.id})}"
+		  				     style="width:70px;height:70px;object-fit:cover;border-radius:6px;cursor:pointer;"
+		  				     onclick="openImageModal(this.src)" />
+		  	        </div>
+		  	        <hr style="margin:6px 0;">
+		  	      </div>
+		  	    </div>
+		  	    <!-- If no updates -->
+		  	    <div th:if="${complaint.updates == null or #lists.isEmpty(complaint.updates)}">
+		  	      <i class="bi bi-info-circle me-1"></i> No updates yet
+		  	    </div>
+		  	  </div>
+              
+            </div>
+          </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE MODAL -->
+<div class="modal fade" id="updateModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+	<form th:action="@{/officer/complaints/update}"  method="post" enctype="multipart/form-data">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Update Complaint #<span id="modalCmpId" style="color:var(--accent);"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Add Remark / Notes</label>
+          <textarea name="remark" class="form-control" rows="4" placeholder="Describe the action taken, materials used, estimated completion..."></textarea>
+        </div>
+		<div class="mb-3">
+          <label class="form-label">Estimated Resolution Date</label>
+          <input name="expected" id="expectedDate" type="date" class="form-control" required/>
+		  <script>
+		    // Get today's date in YYYY-MM-DD format
+		    const today = new Date().toISOString().split('T')[0];
+		    // Set the "min" attribute to today
+		    document.getElementById('expectedDate').setAttribute('min', today);
+		  </script>
+        </div>
+		<!-- Photo Upload -->
+				
+	      <div class="form-card">
+	        <div class="form-card-title">
+	          <div class="fct-icon p-2" style="background:rgba(245,158,11,.12);color:#f59e0b;"><i class="bi bi-camera-fill"></i>
+	          Photo Evidence</div>
+	          <span style="font-size:0.72rem; color:var(--muted); font-family:'DM Sans',sans-serif; font-weight:400; margin-left:auto;">Optional but recommended</span>
+	        </div>
+			Photo 1: <input name="photo1" class="btn btn-light" type="file" accept="image/*" />
+			<span style="font-size:0.72rem; color:var(--muted); font-family:'DM Sans',sans-serif; font-weight:400; margin-left:auto;">[Optional]</span>
+			<br/><br/>
+			Photo 2: <input name="photo2" class="btn btn-light" type="file" accept="image/*" />
+			<span style="font-size:0.72rem; color:var(--muted); font-family:'DM Sans',sans-serif; font-weight:400; margin-left:auto;">[Optional]</span>
+	      </div>
+        
+      </div>
+      <div class="modal-footer">
+		<input type="hidden" id="complaintIdInput" name="id">
+        <button class="btn-modal-save" >Save Update</button>
+      </div> 
+    </div>
+	</form>
+  </div>
+</div>
+
+  <div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+	
+      <div class="modal-content" style="background:transparent; border:none;">
+		<!-- ✅ Close Button -->
+	  	<div class="modal-header" style="border:none;">
+			<button type="button" class="btn-close position-absolute top-3 end-0 m-2"
+		              data-bs-dismiss="modal"
+		              style="background-color:white; border-radius:50%; padding:6px;">
+		      </button>
+	  	</div>
+        <div class="modal-body text-center p-0">
+          <img id="modalImage" src="" style="width:100%;border-radius:10px;">
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script>
+    function openImageModal(src) {
+      const modalImg = document.getElementById('modalImage');
+      modalImg.src = src;
+
+      const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+      modal.show();
+    }
+  </script>
+  
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const updateModal = document.getElementById('updateModal');
+
+  updateModal.addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget; // button that triggered modal
+    const complaintId = button.getAttribute('data-id');
+
+    // Set inside modal
+    document.getElementById('modalCmpId').textContent = complaintId;
+	document.getElementById('complaintIdInput').value = complaintId;
+  });
+</script>
+
+<script>
+function getDistanceFree() {
+
+  if (!navigator.geolocation) {
+    document.getElementById("distanceInfo").innerHTML = "Location not supported";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(function(position) {
+
+    const userLat = position.coords.latitude;
+    const userLng = position.coords.longitude;
+
+    const destLat = [[${complaint.latitude}]];
+    const destLng = [[${complaint.longitude}]];
+
+    fetch(`https://router.project-osrm.org/route/v1/driving/${userLng},${userLat};${destLng},${destLat}?overview=false`)
+      .then(res => res.json())
+      .then(data => {
+
+        const route = data.routes[0];
+
+        const distanceKm = (route.distance / 1000).toFixed(2);
+        const durationMin = Math.round(route.duration / 60);
+
+        document.getElementById("distanceInfo").innerHTML =
+          `🚗 Distance: <b>${distanceKm}</b> km | ⏱ ETA: <b>${durationMin}</b> mins`;
+      })
+      .catch(() => {
+        document.getElementById("distanceInfo").innerHTML = "Unable to fetch distance";
+      });
+
+  });
+}
+
+getDistanceFree();
+</script>
+
+</body>
+</html>
