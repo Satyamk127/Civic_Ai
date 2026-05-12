@@ -96,7 +96,7 @@ Key properties (aapke project me used):
   - `/admin/citizens`
 
 ## Build
-```powershell
+```powershell uesd
 cd Civic_Ai\CivicAi
 .\mvnw clean package
 ```
